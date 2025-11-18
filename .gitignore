@@ -1,0 +1,92 @@
+# Build results
+bin/
+obj/
+[Aa]rtifacts/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.userprefs
+
+# Visual Studio
+.vs/
+
+# Rider / IntelliJ
+.idea/
+*.sln.iml
+
+# .NET Core / .NET
+project.lock.json
+project.fragment.lock.json
+artifacts/
+**/Properties/launchSettings.json
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+!**/packages/repositories.config
+.nuget/NuGet.Config
+.nuget/NuGet.exe
+.nuget/packages.config
+.global-packages/
+.packages/
+
+# MSBuild binary log
+*.binlog
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+*.cov
+*.opencover.xml
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+# NCrunch
+*.ncrunchsolution
+*.ncrunchproject
+_ncrunch_*/
+.ncrunch/*
+nCrunchTemp_*/
+
+# Azure, publish, and deployment
+PublishProfiles/
+**/Properties/ServiceDependencies.json
+**/Properties/serviceDependencies.*.json
+
+# ASP.NET / Web stuff
+wwwroot/lib/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dist/
+coverage/
+*.log
+
+# Configuration transforms (keep base configs)
+appsettings.*.local.json
+
+# Resharper (if used)
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# Mac / OS-specific
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# VS Code
+.vscode/

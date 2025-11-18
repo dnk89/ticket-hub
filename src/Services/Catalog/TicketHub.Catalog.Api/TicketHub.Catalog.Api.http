@@ -1,0 +1,6 @@
+@TicketHub.Catalog.Api_HostAddress = http://localhost:5084
+
+GET {{TicketHub.Catalog.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
