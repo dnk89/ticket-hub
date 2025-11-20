@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TicketHub.Catalog.Api;
+using TicketHub.Catalog.Api.Middleware;
 using TicketHub.Catalog.Application.Common.Interfaces;
 using TicketHub.Catalog.Application.Concerts.Queries.GetConcerts;
 using TicketHub.Catalog.Infrastructure.Persistence;
@@ -17,6 +18,9 @@ builder.Services.AddOpenApiDocument(config =>
     config.Version = "v1";
 });
 
+builder.Services.AddExceptionHandler<FluentValidationExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var applicationLayerAssembly = typeof(GetConcertsQuery).Assembly;
 builder.Services.AddMediatR(config => config.RegisterServicesFromAssembly(applicationLayerAssembly));
 builder.Services.AddValidatorsFromAssembly(applicationLayerAssembly);
@@ -30,6 +34,9 @@ builder.Services.AddDbContext<CatalogDbContext>(options =>
 builder.Services.AddScoped<ICatalogDbContext>(provider => provider.GetRequiredService<CatalogDbContext>());
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsLocalDevelopment())
 {
