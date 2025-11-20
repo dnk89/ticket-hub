@@ -15,7 +15,6 @@ public class CreateConcertCommandHandler(
 
         if (!validationResult.IsValid)
         {
-            // ToDo: Later, use a custom ValidationException that middleware catches and turns into 400 Bad Request
             throw new ValidationException(validationResult.Errors);
         }
 
