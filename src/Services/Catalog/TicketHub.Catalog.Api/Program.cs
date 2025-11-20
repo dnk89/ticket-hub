@@ -1,41 +1,50 @@
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+using TicketHub.Catalog.Api;
+using TicketHub.Catalog.Application.Common.Interfaces;
+using TicketHub.Catalog.Application.Concerts.Queries.GetConcerts;
+using TicketHub.Catalog.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(config =>
+{
+    config.DocumentName = "v1";
+    config.Title = "TicketHub Catalog API v1";
+    config.Version = "v1";
+});
+
+builder.Services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(GetConcertsQuery).Assembly));
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<CatalogDbContext>(options =>
+{
+    options.UseNpgsql(connectionString, 
+        o => o.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema));
+});
+builder.Services.AddScoped<ICatalogDbContext>(provider => provider.GetRequiredService<CatalogDbContext>());
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsLocalDevelopment())
 {
-    app.MapOpenApi();
+    app.UseOpenApi(options =>
+    {
+        options.Path = "/openapi/{documentName}.json";
+    });
+    app.MapScalarApiReference(options =>
+    {
+        options.Layout = ScalarLayout.Classic;
+    });
 }
 
-app.UseHttpsRedirection();
+app.MapControllers();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+// Migrate a database, risky when running in multiple containers. Todo: Make this more robust later.
+using var scope = app.Services.CreateScope();
+var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+await db.Database.MigrateAsync();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
