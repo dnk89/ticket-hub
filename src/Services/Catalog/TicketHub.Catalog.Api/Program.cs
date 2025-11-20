@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TicketHub.Catalog.Api;
@@ -16,7 +17,9 @@ builder.Services.AddOpenApiDocument(config =>
     config.Version = "v1";
 });
 
-builder.Services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(GetConcertsQuery).Assembly));
+var applicationLayerAssembly = typeof(GetConcertsQuery).Assembly;
+builder.Services.AddMediatR(config => config.RegisterServicesFromAssembly(applicationLayerAssembly));
+builder.Services.AddValidatorsFromAssembly(applicationLayerAssembly);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<CatalogDbContext>(options =>
