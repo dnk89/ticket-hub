@@ -1,13 +1,15 @@
 using FluentValidation;
 using MediatR;
 using TicketHub.Catalog.Application.Common.Interfaces;
+using TicketHub.Catalog.Application.Concerts.Notifications.ConcertCreated;
 using TicketHub.Catalog.Domain.Entities;
 
 namespace TicketHub.Catalog.Application.Concerts.Commands.CreateConcert;
 
 public class CreateConcertCommandHandler(
     ICatalogDbContext context, 
-    IValidator<CreateConcertCommand> validator) : IRequestHandler<CreateConcertCommand, Guid>
+    IValidator<CreateConcertCommand> validator,
+    IMediator mediator) : IRequestHandler<CreateConcertCommand, Guid>
 {
     public async Task<Guid> Handle(CreateConcertCommand request, CancellationToken cancellationToken)
     {
@@ -31,6 +33,8 @@ public class CreateConcertCommandHandler(
         context.Concerts.Add(concert);
         
         await context.SaveChangesAsync(cancellationToken);
+        
+        await mediator.Publish(new ConcertCreatedNotification(concert.Id), cancellationToken); // for simplification, we're not using the outbox pattern here
         
         return concert.Id;
     }

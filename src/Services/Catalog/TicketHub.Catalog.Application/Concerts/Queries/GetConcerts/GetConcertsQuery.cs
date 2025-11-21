@@ -6,8 +6,11 @@ using TicketHub.Catalog.Domain.Entities;
 
 namespace TicketHub.Catalog.Application.Concerts.Queries.GetConcerts;
 
-[Cached(key: "concerts-all")]
-public record GetConcertsQuery : IRequest<IEnumerable<Concert>>;
+[Cached(key: CacheKey)]
+public record GetConcertsQuery : IRequest<IEnumerable<Concert>>
+{
+    internal const string CacheKey = "concerts-all";
+};
 
 public class GetConcertsQueryHandler(ICatalogDbContext context) : IRequestHandler<GetConcertsQuery, IEnumerable<Concert>>
 {
