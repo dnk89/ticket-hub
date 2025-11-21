@@ -1,8 +1,10 @@
 using FluentValidation;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TicketHub.Catalog.Api;
 using TicketHub.Catalog.Api.Middleware;
+using TicketHub.Catalog.Application.Common.Behaviors;
 using TicketHub.Catalog.Application.Common.Interfaces;
 using TicketHub.Catalog.Application.Concerts.Queries.GetConcerts;
 using TicketHub.Catalog.Infrastructure.Persistence;
@@ -23,15 +25,21 @@ builder.Services.AddProblemDetails();
 
 var applicationLayerAssembly = typeof(GetConcertsQuery).Assembly;
 builder.Services.AddMediatR(config => config.RegisterServicesFromAssembly(applicationLayerAssembly));
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
+
 builder.Services.AddValidatorsFromAssembly(applicationLayerAssembly);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<CatalogDbContext>(options =>
 {
-    options.UseNpgsql(connectionString, 
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), 
         o => o.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema));
 });
 builder.Services.AddScoped<ICatalogDbContext>(provider => provider.GetRequiredService<CatalogDbContext>());
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("RedisConnection");
+});
 
 var app = builder.Build();
 

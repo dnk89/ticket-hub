@@ -1,10 +1,12 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using TicketHub.Catalog.Application.Common.Attributes;
 using TicketHub.Catalog.Application.Common.Interfaces;
 using TicketHub.Catalog.Domain.Entities;
 
 namespace TicketHub.Catalog.Application.Concerts.Queries.GetConcerts;
 
+[Cached(key: "concerts-all")]
 public record GetConcertsQuery : IRequest<IEnumerable<Concert>>;
 
 public class GetConcertsQueryHandler(ICatalogDbContext context) : IRequestHandler<GetConcertsQuery, IEnumerable<Concert>>
